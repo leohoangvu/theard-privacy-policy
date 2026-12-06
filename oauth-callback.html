@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Theard — Xác nhận quyền Threads</title>
+  <style>
+    body{max-width:650px;padding:40px 22px;margin:auto;font:16px/1.65 system-ui,-apple-system,'Segoe UI',sans-serif;color:#182236;background:#f7f9fc}
+    main{background:white;border:1px solid #dde5ef;border-radius:14px;padding:26px}
+    h1{font-size:1.6rem;margin-top:0}button{background:#174f9b;color:white;border:0;border-radius:9px;padding:13px 20px;font-size:1rem;cursor:pointer}button:disabled{background:#8b95a5;cursor:not-allowed}
+    small{color:#5d6573}#status{font-weight:600}
+  </style>
+</head>
+<body><main>
+  <h1>Theard — Kết nối Threads</h1>
+  <p id="status">Đang kiểm tra phản hồi cấp quyền của Meta…</p>
+  <p>Bấm nút dưới đây để sao chép <strong>mã xác thực dùng một lần</strong>, sau đó quay lại cửa sổ kết nối Theard trên máy tính và chọn <strong>Hoàn tất OAuth</strong>.</p>
+  <button id="copy" disabled>Sao chép kết quả xác thực</button>
+  <p id="feedback" role="status" aria-live="polite"></p>
+  <small>Không gửi mã này vào chat. Mã không phải là access token, không được lưu trên trang web này và không tự động chuyển cho ứng dụng khác. GitHub Pages cung cấp hạ tầng lưu trữ trang và có thể ghi nhật ký yêu cầu HTTPS; mã OAuth chỉ có giá trị ngắn hạn, sử dụng một lần. Không thêm thông tin tài khoản hoặc mật khẩu vào trang này.</small>
+</main>
+<script>
+(function () {
+  "use strict";
+  const params = new URLSearchParams(location.search);
+  const payload = {
+    redirect_uri: location.origin + location.pathname,
+    state: params.get("state") || "",
+    code: params.get("code") || "",
+    error: params.get("error") || "",
+  };
+  // Remove the one-time code from the visible URL as soon as the script loads.
+  history.replaceState(null, "", location.pathname);
+  const status = document.getElementById("status");
+  const copy = document.getElementById("copy");
+  const feedback = document.getElementById("feedback");
+  if (payload.error) {
+    status.textContent = "Meta không cấp quyền. Hãy quay lại ứng dụng Theard và thử lại.";
+    return;
+  }
+  if (!payload.code || !payload.state) {
+    status.textContent = "Không có mã OAuth hợp lệ. Hãy bắt đầu từ cửa sổ Theard.";
+    return;
+  }
+  status.textContent = "Meta đã trả về mã ủy quyền. Chỉ còn bước xác nhận trên máy tính.";
+  copy.disabled = false;
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(payload));
+      feedback.textContent = "Đã sao chép. Quay lại cửa sổ Theard và bấm Hoàn tất OAuth.";
+    } catch (_) {
+      feedback.textContent = "Không sao chép được. Kiểm tra quyền truy cập clipboard của trình duyệt.";
+    }
+  });
+}());
+</script>
+</body>
+</html>
